@@ -1,6 +1,7 @@
 ﻿using Mapster;
 using MediatR;
 using SmartBank.Application.Exceptions;
+using SmartBank.Application.Notifications;
 using SmartBank.Application.Persistence;
 using SmartBank.Domain.Entities;
 using SmartBank.Domain.Enums;
@@ -19,13 +20,15 @@ namespace SmartBank.Application.Features.Admin.Transactions.RejectTransaction
         private readonly ITransactionRepository _transactionRepository;
         private readonly IAccountRepository _accountRepository;
         private readonly IAuditLogRepository _auditRepository;
+        private readonly INotificationService _notificationService;
 
 
-        public RejectTransactionCommandHandler(ITransactionRepository transactionRepository, IAccountRepository accountRepository, IAuditLogRepository auditRepository)
+        public RejectTransactionCommandHandler(ITransactionRepository transactionRepository, IAccountRepository accountRepository, IAuditLogRepository auditRepository, INotificationService notificationService)
         {
             _transactionRepository = transactionRepository;
             _accountRepository = accountRepository;
             _auditRepository = auditRepository;
+            _notificationService = notificationService;
         }
 
         public async Task<GetTransactionDto> Handle(RejectTransactionCommand request, CancellationToken cancellationToken)
@@ -49,6 +52,13 @@ namespace SmartBank.Application.Features.Admin.Transactions.RejectTransaction
                 OldValue = $"Transaction {transaction.Id} status: {TransactionStatus.PENDING}",
                 NewValue = $"Transaction {transaction.Id} status: {TransactionStatus.REJECTED}"
             });
+
+            var fromAccount = await _accountRepository.GetByIdAsync(transaction.FromAccountId);
+            if (fromAccount != null)
+            {
+                await _notificationService.NotifyUserAsync(fromAccount.UserId, "Transfer rejected",
+                    $"Your transfer of {transaction.Amount} {transaction.Currency} was rejected.", cancellationToken);
+            }
             return transaction.Adapt<GetTransactionDto>();
         }
     }

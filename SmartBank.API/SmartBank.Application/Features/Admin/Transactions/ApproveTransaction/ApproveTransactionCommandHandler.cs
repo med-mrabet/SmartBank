@@ -1,6 +1,7 @@
 ﻿using Mapster;
 using MediatR;
 using SmartBank.Application.Exceptions;
+using SmartBank.Application.Notifications;
 using SmartBank.Application.Persistence;
 using SmartBank.Domain.Entities;
 using SmartBank.Shared.Dtos;
@@ -12,12 +13,14 @@ namespace SmartBank.Application.Features.Admin.Transactions.ApproveTransaction
         private readonly ITransactionRepository _transactionRepository;
         private readonly IAccountRepository _accountRepository;
         private readonly IAuditLogRepository _auditRepository;
+        private readonly INotificationService _notificationService;
 
-        public ApproveTransactionCommandHandler(ITransactionRepository transactionRepository, IAccountRepository accountRepository, IAuditLogRepository auditRepository)
+        public ApproveTransactionCommandHandler(ITransactionRepository transactionRepository, IAccountRepository accountRepository, IAuditLogRepository auditRepository, INotificationService notificationService)
         {
             _transactionRepository = transactionRepository;
             _accountRepository = accountRepository;
             _auditRepository = auditRepository;
+            _notificationService = notificationService;
         }
 
         public async Task<GetTransactionDto> Handle(ApproveTransactionCommand request, CancellationToken cancellationToken)
@@ -71,6 +74,11 @@ namespace SmartBank.Application.Features.Admin.Transactions.ApproveTransaction
             await _accountRepository.BulkUpdateAsync(accounts);
 
             await _auditRepository.BulkAddAsync(auditList);
+
+            await _notificationService.NotifyUserAsync(fromAccount.UserId, "Transfer approved",
+                $"Your transfer of {transaction.Amount} {transaction.Currency} was approved.", cancellationToken);
+            await _notificationService.NotifyUserAsync(toAccount.UserId, "Money received",
+                $"You received {transaction.Amount} {transaction.Currency}.", cancellationToken);
             return transaction.Adapt<GetTransactionDto>();
         }
     }

@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.OpenApi.Models;
+using SmartBank.API.Hubs;
 using SmartBank.API.Middleware;
+using SmartBank.API.Services;
 using SmartBank.Application;
+using SmartBank.Application.Notifications;
 using SmartBank.Identity;
 using SmartBank.Infrastructure;
 
@@ -16,6 +20,11 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.AddApplicationService();
 builder.Services.AddHttpContextAccessor();
+
+// Live notifications (SignalR)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
+builder.Services.AddScoped<INotificationService, SignalRNotificationService>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
@@ -59,5 +68,6 @@ app.UseMiddleware<ExceptionsMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<NotificationHub>(NotificationHub.Path);
 
 app.Run();
