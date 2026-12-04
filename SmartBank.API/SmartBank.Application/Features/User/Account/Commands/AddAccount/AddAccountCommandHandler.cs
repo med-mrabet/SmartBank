@@ -33,7 +33,7 @@ namespace SmartBank.Application.Features.User.Account.Commands.AddAccount
             var user = await _userService.ExistByIdAsync(request.userId);
             if(user == null) 
             {
-                throw new NotFoundException("User",user.Id);
+                throw new NotFoundException("User", request.userId);
             }
 
             

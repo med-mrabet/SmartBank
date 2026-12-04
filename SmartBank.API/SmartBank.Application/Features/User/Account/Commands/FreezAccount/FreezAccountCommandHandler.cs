@@ -1,7 +1,7 @@
-﻿using Mapster;
-using MediatR;
+﻿using MediatR;
 using SmartBank.Application.Exceptions;
 using SmartBank.Application.Persistence;
+using SmartBank.Domain.Enums;
 using SmartBank.Shared.Dtos;
 
 
@@ -20,25 +20,25 @@ namespace SmartBank.Application.Features.User.Account.Commands.FreezAccount
 
         public async Task<Boolean> Handle(FreezAccountCommand request, CancellationToken cancellationToken)
         {
-            var acc = await _accountRepository.FindByCreterieAsync(a => a.Id == request.accountId && a.UserId == request.userId);
-            var accountDto = acc.Adapt<AccountDto>();
-            if(accountDto.Balance>0)
+            var account = (await _accountRepository.FindByCreterieAsync(a => a.Id == request.accountId && a.UserId == request.userId))
+                .FirstOrDefault();
+            if (account == null)
             {
-                throw new BadRequestException("Account balance must be zero to freeze the account");
-            }
-            if (accountDto == null)
-            {
-                throw new NotFoundException("Account",acc.FirstOrDefault().Id);
+                throw new NotFoundException("Account", request.accountId);
             }
 
-            if(accountDto.Status == AccountStatusDto.FREEZED)
+            if (account.Status == AccountStatus.FREEZED)
             {
                 throw new BadRequestException("Account is already frozen");
             }
 
-            accountDto.Status = AccountStatusDto.PENDING;
-            accountDto.ActionName = "FREEZ";
-            var account = accountDto.Adapt<SmartBank.Domain.Entities.Account>();
+            if (account.Balance > 0)
+            {
+                throw new BadRequestException("Account balance must be zero to freeze the account");
+            }
+
+            account.Status = AccountStatus.PENDING;
+            account.ActionName = "FREEZ";
             await _accountRepository.UpdateAsync(account);
             await _auditRepository.AddAsync(new Domain.Entities.AuditLog
             {

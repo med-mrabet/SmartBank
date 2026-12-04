@@ -26,7 +26,7 @@ namespace SmartBank.Application.Features.User.Transactions.AddTransaction
             var user = await _userService.ExistByIdAsync(request.userId);
             if(user == null)
             {
-                throw new NotFoundException("User",user.Id);
+                throw new NotFoundException("User", request.userId);
             }
             var fromAccount = await _accountRepository.GetByIdAsync(request.transaction.FromAccountId);
             var toAccount = await _accountRepository.GetByIdAsync(request.transaction.ToAccountId);
