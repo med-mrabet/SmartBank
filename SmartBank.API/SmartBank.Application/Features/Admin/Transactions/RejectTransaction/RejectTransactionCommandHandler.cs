@@ -36,7 +36,7 @@ namespace SmartBank.Application.Features.Admin.Transactions.RejectTransaction
             var transaction = await _transactionRepository.GetByIdAsync(request.Id);
             if (transaction == null)
             {
-                throw new NotFoundException("Transaction",transaction.Id);
+                throw new NotFoundException("Transaction", request.Id);
             }
             if (transaction.Status != TransactionStatus.PENDING)
             {

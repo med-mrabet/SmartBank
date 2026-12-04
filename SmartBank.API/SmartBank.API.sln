@@ -16,6 +16,7 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartBank.Identity", "SmartBank.Identity\SmartBank.Identity.csproj", "{75A6A321-6236-4E29-9ABA-9C8971436D6F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReceiverSignalR", "ReceiverSignalR\ReceiverSignalR.csproj", "{5BB216CD-3BC2-42C8-8C9D-67962072134B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartBank.Application.Tests", "SmartBank.Application.Tests\SmartBank.Application.Tests.csproj", "{A4C5958E-6AAE-4E7D-B18F-B499C5A720F2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

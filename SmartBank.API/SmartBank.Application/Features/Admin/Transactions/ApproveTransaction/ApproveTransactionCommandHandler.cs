@@ -28,7 +28,7 @@ namespace SmartBank.Application.Features.Admin.Transactions.ApproveTransaction
             var transaction =  await _transactionRepository.GetByIdAsync(request.transactionId);
             if(transaction == null)
             {
-                throw new NotFoundException("Transaction",transaction.Id);
+                throw new NotFoundException("Transaction", request.transactionId);
             }
             if(transaction.Status != Domain.Enums.TransactionStatus.PENDING)
             {

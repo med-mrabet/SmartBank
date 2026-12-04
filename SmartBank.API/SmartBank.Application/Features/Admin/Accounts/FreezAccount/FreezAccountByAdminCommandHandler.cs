@@ -26,7 +26,7 @@ namespace SmartBank.Application.Features.Admin.Accounts.FreezAccount
             var account = await _accountRepository.GetByIdAsync(request.accountId);
             if (account == null)
             {
-                throw new NotFoundException("Account",account.Id);
+                throw new NotFoundException("Account", request.accountId);
             }
             if(account.Status == AccountStatus.FREEZED)
             {
