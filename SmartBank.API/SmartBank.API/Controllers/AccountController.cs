@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using SmartBank.Application.Features.Admin.Accounts.FreezAccount;
 using SmartBank.Application.Features.User.Account.Commands.AddAccount;
 using SmartBank.Application.Features.User.Account.Commands.FreezAccount;
+using SmartBank.Application.Features.User.Account.Commands.UpdateAccount;
 using SmartBank.Application.Features.User.Account.Queries.GetAccount;
 using SmartBank.Application.Features.User.Account.Queries.GetAccounts;
 using SmartBank.Shared.Dtos;
@@ -76,6 +77,17 @@ namespace SmartBank.API.Controllers
             }
             catch (Exception ex) { }
             return false;
+        }
+
+        // PATCH api/<AccountController>/5
+        [HttpPatch("{accountId}")]
+        [Authorize(Roles = "User", Policy = "UserOnly")]
+        public async Task<AccountDto> UpdateAccount(Guid accountId, [FromBody] UpdateAccountDto account)
+        {
+            var userId = _httpContextAccessor.HttpContext.User.Claims.Where(c => c.Type == "uid").FirstOrDefault().Value;
+            var command = new UpdateAccountCommand(Guid.Parse(userId), accountId, account);
+            var res = await mediator.Send(command);
+            return res;
         }
 
         [HttpPut("{accountId}")]
