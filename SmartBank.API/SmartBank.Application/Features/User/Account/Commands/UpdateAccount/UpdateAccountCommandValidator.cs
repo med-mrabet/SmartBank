@@ -1,9 +1,4 @@
 ﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SmartBank.Application.Features.User.Account.Commands.UpdateAccount
 {
@@ -11,12 +6,15 @@ namespace SmartBank.Application.Features.User.Account.Commands.UpdateAccount
     {
         public UpdateAccountCommandValidator()
         {
-            RuleFor(p => p.account.Balance)
-             .GreaterThan(0)
-            .WithMessage("Balance must be greater than 0 ");
+            RuleFor(p => p.account)
+                .NotNull().WithMessage("Account data must be provided");
+            RuleFor(p => p.account.AccountType)
+                .IsInEnum().WithMessage("Account type is not valid")
+                .When(p => p.account != null);
             RuleFor(p => p.account.Currency)
-         .NotNull().WithMessage("Balance must be not null ")
-         .MaximumLength(10);
+                .NotEmpty().WithMessage("Currency must be not empty")
+                .MaximumLength(10)
+                .When(p => p.account != null);
         }
     }
 }
